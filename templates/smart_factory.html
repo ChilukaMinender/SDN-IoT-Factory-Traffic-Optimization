@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Factory Scenario - SDN-IoT Network Optimizer{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🏭 Smart Factory Scenario</h1>
+    <p>Interactive visualization of SDN-enabled IoT network in a smart factory environment</p>
+</div>
+
+<div class="factory-controls-container">
+    <div class="control-panel">
+        <h3>⚙️ Factory Configuration</h3>
+        <div class="factory-options">
+            <div class="option-group">
+                <label>Factory Layout</label>
+                <select id="factoryLayout">
+                    <option value="manufacturing">Manufacturing Plant</option>
+                    <option value="assembly">Assembly Line</option>
+                    <option value="warehouse">Smart Warehouse</option>
+                    <option value="processing">Processing Facility</option>
+                </select>
+            </div>
+            <div class="option-group">
+                <label>Network Mode</label>
+                <select id="networkMode">
+                    <option value="existing">Existing (Bellman-Ford)</option>
+                    <option value="proposed">Proposed (A* SDN)</option>
+                    <option value="compare">Compare Both</option>
+                </select>
+            </div>
+            <div class="option-group">
+                <label>Number of IoT Devices</label>
+                <input type="range" id="deviceCount" min="5" max="20" value="10">
+                <span id="deviceCountLabel">10</span>
+            </div>
+            <div class="option-group">
+                <label>Data Traffic Load</label>
+                <select id="trafficLoad">
+                    <option value="low">Low (10%)</option>
+                    <option value="medium" selected>Medium (50%)</option>
+                    <option value="high">High (90%)</option>
+                </select>
+            </div>
+        </div>
+        <button id="startSimBtn" class="btn-primary">▶️ Start Simulation</button>
+        <button id="resetBtn" class="btn-secondary">🔄 Reset</button>
+    </div>
+    
+    <div class="legend-panel">
+        <h3>📋 Symbol Legend</h3>
+        <div class="legend-items">
+            <div class="legend-item"><span class="symbol sdn-controller"></span> SDN Controller</div>
+            <div class="legend-item"><span class="symbol robot"></span> Industrial Robot</div>
+            <div class="legend-item"><span class="symbol sensor"></span> IoT Sensor</div>
+            <div class="legend-item"><span class="symbol machine"></span> CNC Machine</div>
+            <div class="legend-item"><span class="symbol conveyor"></span> Conveyor Belt</div>
+            <div class="legend-item"><span class="symbol gateway"></span> Edge Gateway</div>
+            <div class="legend-item"><span class="symbol agv"></span> AGV Vehicle</div>
+            <div class="legend-item"><span class="symbol plc"></span> PLC Controller</div>
+        </div>
+    </div>
+</div>
+
+<div class="factory-canvas-container">
+    <canvas id="factoryCanvas" width="1000" height="600"></canvas>
+    <div id="dataFlowInfo" class="data-flow-info">
+        <h4>📡 Real-time Data Flow</h4>
+        <div id="flowStats">Select devices and start simulation to see data flow</div>
+    </div>
+</div>
+
+<div class="metrics-dashboard">
+    <div class="metric-card">
+        <h4>📊 Network Latency</h4>
+        <div id="latencyValue" class="metric-value">-- ms</div>
+        <div class="metric-bar"><div id="latencyBar" class="bar-fill"></div></div>
+    </div>
+    <div class="metric-card">
+        <h4>📈 Throughput</h4>
+        <div id="throughputValue" class="metric-value">-- Mbps</div>
+        <div class="metric-bar"><div id="throughputBar" class="bar-fill success"></div></div>
+    </div>
+    <div class="metric-card">
+        <h4>🔋 Energy Efficiency</h4>
+        <div id="energyValue" class="metric-value">-- %</div>
+        <div class="metric-bar"><div id="energyBar" class="bar-fill warning"></div></div>
+    </div>
+    <div class="metric-card">
+        <h4>✅ Packet Delivery</h4>
+        <div id="deliveryValue" class="metric-value">-- %</div>
+        <div class="metric-bar"><div id="deliveryBar" class="bar-fill success"></div></div>
+    </div>
+</div>
+
+<div class="sdn-benefits">
+    <h3>🌐 SDN Optimization Benefits in Smart Factory</h3>
+    <div class="benefits-grid">
+        <div class="benefit-card">
+            <div class="benefit-icon">🔄</div>
+            <h4>Dynamic Routing</h4>
+            <p>Real-time path optimization based on traffic conditions and device priorities</p>
+        </div>
+        <div class="benefit-card">
+            <div class="benefit-icon">⚡</div>
+            <h4>Low Latency</h4>
+            <p>A* heuristic reduces path computation time for time-critical operations</p>
+        </div>
+        <div class="benefit-card">
+            <div class="benefit-icon">🛡️</div>
+            <h4>Fault Tolerance</h4>
+            <p>Automatic rerouting when network nodes fail or become congested</p>
+        </div>
+        <div class="benefit-card">
+            <div class="benefit-icon">📉</div>
+            <h4>Reduced Overhead</h4>
+            <p>15% control overhead vs 35% in traditional Bellman-Ford approach</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/smart_factory.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Smart Factory Network Optimization{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🏭 Smart Factory Network Traffic Optimization</h1>
+    <p>Centrally Controlled SDN-enabled IoT Network Flow Management</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <span class="card-icon">📡</span>
+        <h2>System Overview</h2>
+    </div>
+    <p>This application simulates and compares routing protocols for Software-Defined Networking (SDN) enabled IoT networks in smart factory environments. The system provides real-time analysis of network performance metrics and helps optimize traffic flow through intelligent routing decisions.</p>
+    
+    <div class="feature-grid">
+        <div class="feature-card">
+            <div class="feature-icon">🔗</div>
+            <h3>Network Topology</h3>
+            <p>Dynamic creation of IoT network topologies with configurable node counts and mesh connections.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🛤️</div>
+            <h3>Path Optimization</h3>
+            <p>Intelligent shortest path selection using advanced routing algorithms for minimal latency.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">📊</div>
+            <h3>Performance Metrics</h3>
+            <p>Real-time calculation of FTU, SNR, Interference Ratio, and Packet Error Rate.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🔄</div>
+            <h3>Protocol Comparison</h3>
+            <p>Side-by-side comparison of existing and proposed routing protocols.</p>
+        </div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-header">
+            <span class="card-icon">⚙️</span>
+            <h2>Existing Protocol: Bellman-Ford</h2>
+        </div>
+        <div class="algorithm-card">
+            <h3>Distance-Vector Routing Algorithm</h3>
+            <ul>
+                <li><strong>Time Complexity:</strong> O(V × E) where V is vertices and E is edges</li>
+                <li><strong>Working Principle:</strong> Iteratively relaxes edges to find shortest paths</li>
+                <li><strong>Convergence:</strong> Requires multiple iterations across all edges</li>
+                <li><strong>Limitations:</strong> 
+                    <ul>
+                        <li>Higher latency due to iterative process</li>
+                        <li>Less efficient flow table management</li>
+                        <li>Increased protocol overhead</li>
+                        <li>Suboptimal for dynamic network changes</li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+        <div class="info-box">
+            <h4>Implementation Details</h4>
+            <p>Uses NetworkX's single_source_bellman_ford function with weighted edges. Edge weights incorporate distance and interference factors with a 1.5x overhead multiplier.</p>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <span class="card-icon">🚀</span>
+            <h2>Proposed Protocol: A* SDN-Optimized</h2>
+        </div>
+        <div class="algorithm-card">
+            <h3>Heuristic-Based Optimal Routing</h3>
+            <ul>
+                <li><strong>Time Complexity:</strong> O(E log V) with proper implementation</li>
+                <li><strong>Working Principle:</strong> Uses heuristic guidance for efficient pathfinding</li>
+                <li><strong>Convergence:</strong> Rapid convergence through intelligent node exploration</li>
+                <li><strong>Advantages:</strong> 
+                    <ul>
+                        <li>Lower latency with heuristic-guided search</li>
+                        <li>Optimal path selection guaranteed</li>
+                        <li>Efficient SDN flow table utilization</li>
+                        <li>Adaptive to network topology changes</li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+        <div class="info-box">
+            <h4>Implementation Details</h4>
+            <p>Implements A* algorithm using nx.astar_path with Euclidean distance heuristic. Includes SDN controller optimizations with 0.8x efficiency factor and centrality-based cluster head selection.</p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <span class="card-icon">📈</span>
+        <h2>Performance Metrics Measured</h2>
+    </div>
+    <div class="grid-4">
+        <div class="metric-card">
+            <h4>Flow Table Utilization</h4>
+            <div class="value">FTU</div>
+            <div class="unit">Percentage of table entries used</div>
+        </div>
+        <div class="metric-card">
+            <h4>Interference Ratio</h4>
+            <div class="value">IR</div>
+            <div class="unit">Signal interference level</div>
+        </div>
+        <div class="metric-card">
+            <h4>Signal-to-Noise Ratio</h4>
+            <div class="value">SNR</div>
+            <div class="unit">Measured in decibels (dB)</div>
+        </div>
+        <div class="metric-card">
+            <h4>Packet Error Rate</h4>
+            <div class="value">PER</div>
+            <div class="unit">Transmission error probability</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <span class="card-icon">🔧</span>
+        <h2>Input Parameters</h2>
+    </div>
+    <p>The system uses the following configurable input parameters to calculate performance metrics:</p>
+    <div class="grid-3" style="margin-top: 1rem;">
+        <div class="info-box">
+            <h4>Network Parameters</h4>
+            <ul>
+                <li>Number of Nodes (5-50)</li>
+                <li>Node Density</li>
+                <li>Channel Bandwidth (MHz)</li>
+            </ul>
+        </div>
+        <div class="info-box">
+            <h4>Transmission Parameters</h4>
+            <ul>
+                <li>Transmission Power (dBm)</li>
+                <li>Operating Frequency (MHz)</li>
+                <li>Noise Floor (dBm)</li>
+            </ul>
+        </div>
+        <div class="info-box">
+            <h4>Protocol Parameters</h4>
+            <ul>
+                <li>Path Length (hops)</li>
+                <li>Packet Size (bits)</li>
+                <li>Modulation Order</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <span class="card-icon">📋</span>
+        <h2>Application Features</h2>
+    </div>
+    <div class="grid-2">
+        <div>
+            <h3 style="color: var(--dark-pink); margin-bottom: 1rem;">Simulation Capabilities</h3>
+            <ul style="margin-left: 1.5rem; color: var(--text-light);">
+                <li>Interactive network topology visualization</li>
+                <li>Dynamic node and connection generation</li>
+                <li>Source and destination node selection</li>
+                <li>Real-time path calculation and display</li>
+                <li>Animated shortest path highlighting</li>
+            </ul>
+        </div>
+        <div>
+            <h3 style="color: var(--dark-pink); margin-bottom: 1rem;">Analysis Features</h3>
+            <ul style="margin-left: 1.5rem; color: var(--text-light);">
+                <li>Cluster head selection algorithms</li>
+                <li>Multiple path comparison</li>
+                <li>Performance metric calculations</li>
+                <li>Graphical result visualization</li>
+                <li>Detailed protocol comparison tables</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

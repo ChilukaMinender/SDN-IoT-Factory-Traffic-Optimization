@@ -1,0 +1,307 @@
+{% extends "base.html" %}
+
+{% block title %}Protocol Comparison - Smart Factory Network Optimization{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📊 Protocol Comparison</h1>
+    <p>Detailed Comparison Between Existing (Bellman-Ford) and Proposed (A* SDN) Methods</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <span class="card-icon">📝</span>
+        <h2>Comparison Parameters</h2>
+    </div>
+    <div class="grid-3">
+        <div class="input-group">
+            <label for="cmpNumNodes">Number of Nodes</label>
+            <input type="number" id="cmpNumNodes" value="20" min="5" max="50">
+        </div>
+        <div class="input-group">
+            <label for="cmpTransPower">Transmission Power (dBm)</label>
+            <input type="number" id="cmpTransPower" value="20" min="5" max="50">
+        </div>
+        <div class="input-group">
+            <label for="cmpBandwidth">Channel Bandwidth (MHz)</label>
+            <input type="number" id="cmpBandwidth" value="20" min="5" max="100">
+        </div>
+        <div class="input-group">
+            <label for="cmpPathLength">Path Length (hops)</label>
+            <input type="number" id="cmpPathLength" value="5" min="1" max="15">
+        </div>
+        <div class="input-group">
+            <label for="cmpNodeDensity">Node Density</label>
+            <input type="number" id="cmpNodeDensity" value="0.5" min="0.1" max="1" step="0.1">
+        </div>
+        <div class="input-group">
+            <label for="cmpPacketSize">Packet Size (bits)</label>
+            <input type="number" id="cmpPacketSize" value="1024" min="256" max="4096">
+        </div>
+    </div>
+    <button class="btn btn-info" onclick="runComparison()">
+        <span>🔄</span> Run Comparison
+    </button>
+</div>
+
+<div class="card" id="comparisonMetrics" style="display: none;">
+    <div class="card-header">
+        <span class="card-icon">📈</span>
+        <h2>Performance Metrics Comparison</h2>
+    </div>
+    <div class="grid-2">
+        <div class="results-panel">
+            <h3 style="color: #9e9e9e; margin-bottom: 1rem;">⚙️ Existing Protocol (Bellman-Ford)</h3>
+            <div class="grid-2">
+                <div class="metric-card">
+                    <h4>Flow Table Utilization</h4>
+                    <div class="value" id="cmpExFTU">-</div>
+                    <div class="unit">%</div>
+                </div>
+                <div class="metric-card">
+                    <h4>Interference Ratio</h4>
+                    <div class="value" id="cmpExIR">-</div>
+                </div>
+                <div class="metric-card">
+                    <h4>Signal-to-Noise Ratio</h4>
+                    <div class="value" id="cmpExSNR">-</div>
+                    <div class="unit">dB</div>
+                </div>
+                <div class="metric-card">
+                    <h4>Packet Error Rate</h4>
+                    <div class="value" id="cmpExPER">-</div>
+                </div>
+            </div>
+        </div>
+        <div class="results-panel" style="background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);">
+            <h3 style="color: #2e7d32; margin-bottom: 1rem;">🚀 Proposed Protocol (A* SDN)</h3>
+            <div class="grid-2">
+                <div class="metric-card" style="border-left-color: #4caf50;">
+                    <h4>Flow Table Utilization</h4>
+                    <div class="value" style="color: #2e7d32;" id="cmpPrFTU">-</div>
+                    <div class="unit">%</div>
+                </div>
+                <div class="metric-card" style="border-left-color: #4caf50;">
+                    <h4>Interference Ratio</h4>
+                    <div class="value" style="color: #2e7d32;" id="cmpPrIR">-</div>
+                </div>
+                <div class="metric-card" style="border-left-color: #4caf50;">
+                    <h4>Signal-to-Noise Ratio</h4>
+                    <div class="value" style="color: #2e7d32;" id="cmpPrSNR">-</div>
+                    <div class="unit">dB</div>
+                </div>
+                <div class="metric-card" style="border-left-color: #4caf50;">
+                    <h4>Packet Error Rate</h4>
+                    <div class="value" style="color: #2e7d32;" id="cmpPrPER">-</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card" id="improvementCard" style="display: none;">
+    <div class="card-header">
+        <span class="card-icon">📈</span>
+        <h2>Improvement Analysis</h2>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Metric</th>
+                <th>Existing Protocol</th>
+                <th>Proposed Protocol</th>
+                <th>Improvement (%)</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody id="improvementTable"></tbody>
+    </table>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <span class="card-icon">📊</span>
+        <h2>Comparative Graphs</h2>
+    </div>
+    
+    <div class="tabs">
+        <button class="tab-btn active" onclick="showCmpTab('cmpNodesTab')">vs Nodes</button>
+        <button class="tab-btn" onclick="showCmpTab('cmpPowerTab')">vs Power</button>
+        <button class="tab-btn" onclick="showCmpTab('cmpBandwidthTab')">vs Bandwidth</button>
+        <button class="tab-btn" onclick="showCmpTab('cmpPathTab')">vs Path Length</button>
+    </div>
+    
+    <div id="cmpNodesTab" class="tab-content active">
+        <h3 style="margin-bottom: 1rem;">Comparison vs Number of Nodes</h3>
+        <div class="grid-2">
+            <div class="chart-container">
+                <canvas id="cmpNodesChart1"></canvas>
+            </div>
+            <div class="chart-container">
+                <canvas id="cmpNodesChart2"></canvas>
+            </div>
+        </div>
+        <div class="grid-2" style="margin-top: 1rem;">
+            <div class="chart-container">
+                <canvas id="cmpNodesChart3"></canvas>
+            </div>
+            <div class="chart-container">
+                <canvas id="cmpNodesChart4"></canvas>
+            </div>
+        </div>
+        <div class="table-container" style="margin-top: 1rem;">
+            <table id="cmpNodesTable">
+                <thead>
+                    <tr>
+                        <th>Nodes</th>
+                        <th>Ex-FTU</th>
+                        <th>Pr-FTU</th>
+                        <th>Ex-IR</th>
+                        <th>Pr-IR</th>
+                        <th>Ex-SNR</th>
+                        <th>Pr-SNR</th>
+                        <th>Ex-PER</th>
+                        <th>Pr-PER</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div id="cmpPowerTab" class="tab-content">
+        <h3 style="margin-bottom: 1rem;">Comparison vs Transmission Power</h3>
+        <div class="grid-2">
+            <div class="chart-container">
+                <canvas id="cmpPowerChart1"></canvas>
+            </div>
+            <div class="chart-container">
+                <canvas id="cmpPowerChart2"></canvas>
+            </div>
+        </div>
+        <div class="grid-2" style="margin-top: 1rem;">
+            <div class="chart-container">
+                <canvas id="cmpPowerChart3"></canvas>
+            </div>
+            <div class="chart-container">
+                <canvas id="cmpPowerChart4"></canvas>
+            </div>
+        </div>
+        <div class="table-container" style="margin-top: 1rem;">
+            <table id="cmpPowerTable">
+                <thead>
+                    <tr>
+                        <th>Power</th>
+                        <th>Ex-FTU</th>
+                        <th>Pr-FTU</th>
+                        <th>Ex-IR</th>
+                        <th>Pr-IR</th>
+                        <th>Ex-SNR</th>
+                        <th>Pr-SNR</th>
+                        <th>Ex-PER</th>
+                        <th>Pr-PER</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div id="cmpBandwidthTab" class="tab-content">
+        <h3 style="margin-bottom: 1rem;">Comparison vs Channel Bandwidth</h3>
+        <div class="grid-2">
+            <div class="chart-container">
+                <canvas id="cmpBandwidthChart1"></canvas>
+            </div>
+            <div class="chart-container">
+                <canvas id="cmpBandwidthChart2"></canvas>
+            </div>
+        </div>
+        <div class="grid-2" style="margin-top: 1rem;">
+            <div class="chart-container">
+                <canvas id="cmpBandwidthChart3"></canvas>
+            </div>
+            <div class="chart-container">
+                <canvas id="cmpBandwidthChart4"></canvas>
+            </div>
+        </div>
+        <div class="table-container" style="margin-top: 1rem;">
+            <table id="cmpBandwidthTable">
+                <thead>
+                    <tr>
+                        <th>Bandwidth</th>
+                        <th>Ex-FTU</th>
+                        <th>Pr-FTU</th>
+                        <th>Ex-IR</th>
+                        <th>Pr-IR</th>
+                        <th>Ex-SNR</th>
+                        <th>Pr-SNR</th>
+                        <th>Ex-PER</th>
+                        <th>Pr-PER</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div id="cmpPathTab" class="tab-content">
+        <h3 style="margin-bottom: 1rem;">Comparison vs Path Length</h3>
+        <div class="grid-2">
+            <div class="chart-container">
+                <canvas id="cmpPathChart1"></canvas>
+            </div>
+            <div class="chart-container">
+                <canvas id="cmpPathChart2"></canvas>
+            </div>
+        </div>
+        <div class="grid-2" style="margin-top: 1rem;">
+            <div class="chart-container">
+                <canvas id="cmpPathChart3"></canvas>
+            </div>
+            <div class="chart-container">
+                <canvas id="cmpPathChart4"></canvas>
+            </div>
+        </div>
+        <div class="table-container" style="margin-top: 1rem;">
+            <table id="cmpPathTable">
+                <thead>
+                    <tr>
+                        <th>Path Length</th>
+                        <th>Ex-FTU</th>
+                        <th>Pr-FTU</th>
+                        <th>Ex-IR</th>
+                        <th>Pr-IR</th>
+                        <th>Ex-SNR</th>
+                        <th>Pr-SNR</th>
+                        <th>Ex-PER</th>
+                        <th>Pr-PER</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <span class="card-icon">📋</span>
+        <h2>Summary</h2>
+    </div>
+    <div class="info-box">
+        <h4>Proposed Protocol Advantages</h4>
+        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+            <li><strong>Lower Flow Table Utilization:</strong> More efficient use of SDN controller resources</li>
+            <li><strong>Reduced Interference Ratio:</strong> Better signal quality through optimized routing</li>
+            <li><strong>Higher SNR:</strong> Improved signal clarity for reliable communication</li>
+            <li><strong>Lower Packet Error Rate:</strong> More reliable data transmission</li>
+            <li><strong>Faster Convergence:</strong> Quicker adaptation to network changes</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/comparison.js') }}"></script>
+{% endblock %}

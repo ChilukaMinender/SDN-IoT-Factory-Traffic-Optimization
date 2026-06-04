@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart Factory Network Optimization{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="nav-icon">🏭</span>
+            <span class="nav-title">SDN-IoT Network Optimizer</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="/" class="{% if request.endpoint == 'home' %}active{% endif %}">Home</a></li>
+            <li><a href="/simulation" class="{% if request.endpoint == 'simulation' %}active{% endif %}">Simulation</a></li>
+            <li><a href="/analysis" class="{% if request.endpoint == 'analysis' %}active{% endif %}">Analysis</a></li>
+            <li><a href="/existing-performance" class="{% if request.endpoint == 'existing_performance' %}active{% endif %}">Existing Method</a></li>
+            <li><a href="/proposed-performance" class="{% if request.endpoint == 'proposed_performance' %}active{% endif %}">Proposed Method</a></li>
+            <li><a href="/comparison" class="{% if request.endpoint == 'comparison' %}active{% endif %}">Comparison</a></li>
+            <li><a href="/smart-factory" class="{% if request.endpoint == 'smart_factory' %}active{% endif %}">Smart Factory</a></li>
+        </ul>
+    </nav>
+    
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+    
+    <footer class="footer">
+        <p>Smart Factory Network Traffic Optimization | SDN-enabled IoT Routing Protocols</p>
+    </footer>
+    
+    {% block scripts %}{% endblock %}
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

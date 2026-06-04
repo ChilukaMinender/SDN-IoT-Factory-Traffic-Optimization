@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}Path Analysis - Smart Factory Network Optimization{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🔍 Path Analysis</h1>
+    <p>Shortest path selection, cluster head identification, and network analysis</p>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-header">
+            <span class="card-icon">⚙️</span>
+            <h2>Analysis Parameters</h2>
+        </div>
+        <div class="grid-2">
+            <div class="input-group">
+                <label for="analysisNodes">Number of Nodes</label>
+                <input type="number" id="analysisNodes" value="20" min="5" max="50">
+            </div>
+            <div class="input-group">
+                <label for="numClusters">Number of Clusters</label>
+                <input type="number" id="numClusters" value="4" min="2" max="10">
+            </div>
+            <div class="input-group">
+                <label for="analysisSource">Source Node</label>
+                <input type="number" id="analysisSource" value="0" min="0">
+            </div>
+            <div class="input-group">
+                <label for="analysisDest">Destination Node</label>
+                <input type="number" id="analysisDest" value="15" min="0">
+            </div>
+        </div>
+        <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+            <button class="btn btn-primary" onclick="runAnalysis()">
+                <span>📊</span> Run Full Analysis
+            </button>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <span class="card-icon">📋</span>
+            <h2>Analysis Tasks</h2>
+        </div>
+        <div id="taskStatus">
+            <div class="info-box" style="margin-bottom: 0.5rem;">
+                <span class="status-indicator status-inactive" id="task1Status"></span>
+                <strong>Task 1:</strong> Shortest Path Selection
+            </div>
+            <div class="info-box" style="margin-bottom: 0.5rem;">
+                <span class="status-indicator status-inactive" id="task2Status"></span>
+                <strong>Task 2:</strong> Cluster Head Selection
+            </div>
+            <div class="info-box" style="margin-bottom: 0.5rem;">
+                <span class="status-indicator status-inactive" id="task3Status"></span>
+                <strong>Task 3:</strong> All Paths Enumeration
+            </div>
+            <div class="info-box" style="margin-bottom: 0;">
+                <span class="status-indicator status-inactive" id="task4Status"></span>
+                <strong>Task 4:</strong> Protocol Metrics Calculation
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card" id="shortestPathCard" style="display: none;">
+    <div class="card-header">
+        <span class="card-icon">🛤️</span>
+        <h2>Shortest Path Selection</h2>
+    </div>
+    <div class="grid-2">
+        <div>
+            <h3 style="color: #9e9e9e; margin-bottom: 1rem;">Existing Protocol Path</h3>
+            <div class="path-display" id="existingAnalysisPath"></div>
+            <div class="grid-2" style="margin-top: 1rem;">
+                <div class="metric-card">
+                    <h4>Path Cost</h4>
+                    <div class="value" id="existingAnalysisCost">-</div>
+                </div>
+                <div class="metric-card">
+                    <h4>Iterations</h4>
+                    <div class="value" id="existingIterations">-</div>
+                </div>
+            </div>
+        </div>
+        <div>
+            <h3 style="color: #2e7d32; margin-bottom: 1rem;">Proposed Protocol Path (Optimal)</h3>
+            <div class="path-display" id="proposedAnalysisPath"></div>
+            <div class="grid-2" style="margin-top: 1rem;">
+                <div class="metric-card" style="border-left-color: #4caf50;">
+                    <h4>Path Cost</h4>
+                    <div class="value" style="color: #2e7d32;" id="proposedAnalysisCost">-</div>
+                </div>
+                <div class="metric-card" style="border-left-color: #4caf50;">
+                    <h4>Iterations</h4>
+                    <div class="value" style="color: #2e7d32;" id="proposedIterations">-</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card" id="clusterHeadCard" style="display: none;">
+    <div class="card-header">
+        <span class="card-icon">👑</span>
+        <h2>Cluster Head Selection</h2>
+    </div>
+    <div class="grid-2">
+        <div>
+            <h3 style="color: #9e9e9e; margin-bottom: 1rem;">Existing Method (Degree-Based)</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Node ID</th>
+                        <th>Degree</th>
+                        <th>Efficiency</th>
+                    </tr>
+                </thead>
+                <tbody id="existingClusterTable"></tbody>
+            </table>
+        </div>
+        <div>
+            <h3 style="color: #2e7d32; margin-bottom: 1rem;">Proposed Method (Centrality-Based)</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Node ID</th>
+                        <th>Combined Score</th>
+                        <th>Betweenness</th>
+                        <th>Efficiency</th>
+                    </tr>
+                </thead>
+                <tbody id="proposedClusterTable"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card" id="allPathsCard" style="display: none;">
+    <div class="card-header">
+        <span class="card-icon">🔀</span>
+        <h2>All Possible Paths</h2>
+    </div>
+    <p id="totalPathsInfo"></p>
+    <table style="margin-top: 1rem;">
+        <thead>
+            <tr>
+                <th>Rank</th>
+                <th>Path</th>
+                <th>Hops</th>
+                <th>Cost</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody id="allPathsTable"></tbody>
+    </table>
+</div>
+
+<div class="card" id="protocolMetricsCard" style="display: none;">
+    <div class="card-header">
+        <span class="card-icon">📈</span>
+        <h2>Protocol Performance Metrics</h2>
+    </div>
+    <div class="grid-4">
+        <div class="metric-card">
+            <h4>Flow Table Utilization</h4>
+            <div class="value" id="ftuExisting">-</div>
+            <div class="unit">Existing</div>
+            <div class="value" style="color: #2e7d32; font-size: 1.4rem; margin-top: 0.5rem;" id="ftuProposed">-</div>
+            <div class="unit">Proposed</div>
+        </div>
+        <div class="metric-card">
+            <h4>Convergence Time</h4>
+            <div class="value" id="convExisting">-</div>
+            <div class="unit">Existing (ms)</div>
+            <div class="value" style="color: #2e7d32; font-size: 1.4rem; margin-top: 0.5rem;" id="convProposed">-</div>
+            <div class="unit">Proposed (ms)</div>
+        </div>
+        <div class="metric-card">
+            <h4>Protocol Overhead</h4>
+            <div class="value" id="overheadExisting">-</div>
+            <div class="unit">Existing</div>
+            <div class="value" style="color: #2e7d32; font-size: 1.4rem; margin-top: 0.5rem;" id="overheadProposed">-</div>
+            <div class="unit">Proposed</div>
+        </div>
+        <div class="metric-card">
+            <h4>Efficiency Rating</h4>
+            <div class="value" id="effExisting">-</div>
+            <div class="unit">Existing</div>
+            <div class="value" style="color: #2e7d32; font-size: 1.4rem; margin-top: 0.5rem;" id="effProposed">-</div>
+            <div class="unit">Proposed</div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/analysis.js') }}"></script>
+{% endblock %}

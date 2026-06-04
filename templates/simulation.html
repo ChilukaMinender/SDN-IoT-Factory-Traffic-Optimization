@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}Network Simulation - Smart Factory Network Optimization{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🔗 Network Simulation</h1>
+    <p>Create network topology, generate paths, and visualize data transmission</p>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-header">
+            <span class="card-icon">⚙️</span>
+            <h2>Input Parameters</h2>
+        </div>
+        <div class="grid-2">
+            <div class="input-group">
+                <label for="numNodes">Number of Nodes</label>
+                <input type="number" id="numNodes" value="20" min="5" max="50">
+            </div>
+            <div class="input-group">
+                <label for="transmissionPower">Transmission Power (dBm)</label>
+                <input type="number" id="transmissionPower" value="20" min="5" max="50">
+            </div>
+            <div class="input-group">
+                <label for="channelBandwidth">Channel Bandwidth (MHz)</label>
+                <input type="number" id="channelBandwidth" value="20" min="5" max="100">
+            </div>
+            <div class="input-group">
+                <label for="nodeDensity">Node Density</label>
+                <input type="number" id="nodeDensity" value="0.5" min="0.1" max="1" step="0.1">
+            </div>
+            <div class="input-group">
+                <label for="frequency">Operating Frequency (MHz)</label>
+                <input type="number" id="frequency" value="2400" min="900" max="5800">
+            </div>
+        </div>
+        <button class="btn btn-primary" onclick="createNetwork()">
+            <span>🔄</span> Generate Network
+        </button>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <span class="card-icon">📍</span>
+            <h2>Node Selection</h2>
+        </div>
+        <div class="grid-2">
+            <div class="input-group">
+                <label for="sourceNode">Source Node</label>
+                <select id="sourceNode">
+                    <option value="">Select source...</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label for="destNode">Destination Node</label>
+                <select id="destNode">
+                    <option value="">Select destination...</option>
+                </select>
+            </div>
+        </div>
+        <div class="node-selector" id="selectedNodes">
+            <span class="node-badge" id="sourceBadge" style="display: none;">
+                <span>Source:</span> <span id="sourceDisplay">-</span>
+            </span>
+            <span>➔</span>
+            <span class="node-badge" id="destBadge" style="display: none;">
+                <span>Dest:</span> <span id="destDisplay">-</span>
+            </span>
+        </div>
+        <div style="margin-top: 1rem;">
+            <button class="btn btn-success" onclick="findPaths()" id="findPathBtn" disabled>
+                <span>🛤️</span> Find Paths & Transmit
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <span class="card-icon">🗺️</span>
+        <h2>Network Canvas</h2>
+    </div>
+    <div class="canvas-container">
+        <canvas id="networkCanvas" width="850" height="500"></canvas>
+    </div>
+    <div class="legend">
+        <div class="legend-item">
+            <div class="legend-color" style="background: #c2185b;"></div>
+            <span>Regular Node</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #4caf50;"></div>
+            <span>Source Node</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #2196f3;"></div>
+            <span>Destination Node</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-line" style="background: #4caf50;"></div>
+            <span>Proposed Path (Optimal)</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-line" style="background: #9e9e9e; border-style: dashed;"></div>
+            <span>Existing Selected Path</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-line" style="background: linear-gradient(90deg, #ffcdd2, #f44336);"></div>
+            <span>Existing Explored Paths (Multiple)</span>
+        </div>
+    </div>
+</div>
+
+<div class="card" id="pathResults" style="display: none;">
+    <div class="card-header">
+        <span class="card-icon">📊</span>
+        <h2>Path Analysis Results</h2>
+    </div>
+    <div class="grid-2">
+        <div class="results-panel">
+            <h3 style="color: #9e9e9e; margin-bottom: 1rem;">⚙️ Existing Protocol (Bellman-Ford)</h3>
+            <p style="color: #666; font-size: 0.9rem; margin-bottom: 0.5rem;">Selected Path:</p>
+            <div class="path-display" id="existingPathDisplay"></div>
+            <div class="grid-2" style="margin-top: 1rem;">
+                <div class="metric-card">
+                    <h4>Path Cost</h4>
+                    <div class="value" id="existingCost">-</div>
+                </div>
+                <div class="metric-card">
+                    <h4>Hop Count</h4>
+                    <div class="value" id="existingHops">-</div>
+                </div>
+            </div>
+            <div id="exploredPathsContainer" style="display: none; margin-top: 1rem;">
+                <h4 style="color: #c62828; margin-bottom: 0.5rem;">🔍 All Explored Paths (<span id="exploredPathsCount">0</span> paths)</h4>
+                <p style="color: #666; font-size: 0.85rem; margin-bottom: 0.5rem;">Bellman-Ford explores multiple paths before selecting:</p>
+                <div id="exploredPathsList" class="explored-paths-list"></div>
+            </div>
+        </div>
+        <div class="results-panel" style="background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);">
+            <h3 style="color: #2e7d32; margin-bottom: 1rem;">🚀 Proposed Protocol (A* SDN)</h3>
+            <div class="path-display" id="proposedPathDisplay"></div>
+            <div class="grid-2" style="margin-top: 1rem;">
+                <div class="metric-card" style="border-left-color: #4caf50;">
+                    <h4>Path Cost</h4>
+                    <div class="value" style="color: #2e7d32;" id="proposedCost">-</div>
+                </div>
+                <div class="metric-card" style="border-left-color: #4caf50;">
+                    <h4>Hop Count</h4>
+                    <div class="value" style="color: #2e7d32;" id="proposedHops">-</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div style="margin-top: 1.5rem;">
+        <h3 style="color: var(--dark-pink); margin-bottom: 1rem;">Protocol Metrics Comparison</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Metric</th>
+                    <th>Existing Protocol</th>
+                    <th>Proposed Protocol</th>
+                    <th>Improvement</th>
+                </tr>
+            </thead>
+            <tbody id="metricsTable">
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/simulation.js') }}"></script>
+{% endblock %}

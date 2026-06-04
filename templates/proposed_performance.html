@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block title %}Proposed Method Performance - Smart Factory Network Optimization{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🚀 Proposed Method Performance</h1>
+    <p>A* SDN-Optimized Protocol Performance Analysis with Various Input Combinations</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <span class="card-icon">📝</span>
+        <h2>Input Parameters</h2>
+    </div>
+    <div class="grid-3">
+        <div class="input-group">
+            <label for="prNumNodes">Number of Nodes</label>
+            <input type="number" id="prNumNodes" value="20" min="5" max="50">
+        </div>
+        <div class="input-group">
+            <label for="prTransPower">Transmission Power (dBm)</label>
+            <input type="number" id="prTransPower" value="20" min="5" max="50">
+        </div>
+        <div class="input-group">
+            <label for="prBandwidth">Channel Bandwidth (MHz)</label>
+            <input type="number" id="prBandwidth" value="20" min="5" max="100">
+        </div>
+        <div class="input-group">
+            <label for="prPathLength">Path Length (hops)</label>
+            <input type="number" id="prPathLength" value="5" min="1" max="15">
+        </div>
+        <div class="input-group">
+            <label for="prNodeDensity">Node Density</label>
+            <input type="number" id="prNodeDensity" value="0.5" min="0.1" max="1" step="0.1">
+        </div>
+        <div class="input-group">
+            <label for="prPacketSize">Packet Size (bits)</label>
+            <input type="number" id="prPacketSize" value="1024" min="256" max="4096">
+        </div>
+    </div>
+    <button class="btn btn-success" onclick="calculateProposedPerformance()">
+        <span>📊</span> Calculate Performance
+    </button>
+</div>
+
+<div class="card" id="proposedResults" style="display: none;">
+    <div class="card-header">
+        <span class="card-icon">📈</span>
+        <h2>Performance Metrics</h2>
+    </div>
+    <div class="grid-4">
+        <div class="metric-card" style="border-left-color: #4caf50;">
+            <h4>Flow Table Utilization</h4>
+            <div class="value" style="color: #2e7d32;" id="prFTU">-</div>
+            <div class="unit">%</div>
+        </div>
+        <div class="metric-card" style="border-left-color: #4caf50;">
+            <h4>Interference Ratio</h4>
+            <div class="value" style="color: #2e7d32;" id="prIR">-</div>
+            <div class="unit">ratio</div>
+        </div>
+        <div class="metric-card" style="border-left-color: #4caf50;">
+            <h4>Signal-to-Noise Ratio</h4>
+            <div class="value" style="color: #2e7d32;" id="prSNR">-</div>
+            <div class="unit">dB</div>
+        </div>
+        <div class="metric-card" style="border-left-color: #4caf50;">
+            <h4>Packet Error Rate</h4>
+            <div class="value" style="color: #2e7d32;" id="prPER">-</div>
+            <div class="unit">rate</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <span class="card-icon">📊</span>
+        <h2>Performance Variation Analysis</h2>
+    </div>
+    
+    <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('prNodesTab')">Nodes Variation</button>
+        <button class="tab-btn" onclick="showTab('prPowerTab')">Power Variation</button>
+        <button class="tab-btn" onclick="showTab('prBandwidthTab')">Bandwidth Variation</button>
+        <button class="tab-btn" onclick="showTab('prPathTab')">Path Length Variation</button>
+    </div>
+    
+    <div id="prNodesTab" class="tab-content active">
+        <h3 style="margin-bottom: 1rem;">Performance vs Number of Nodes</h3>
+        <div class="grid-2">
+            <div class="chart-container">
+                <canvas id="prNodesChart1"></canvas>
+            </div>
+            <div class="chart-container">
+                <canvas id="prNodesChart2"></canvas>
+            </div>
+        </div>
+        <div class="table-container" style="margin-top: 1rem;">
+            <table id="prNodesTable">
+                <thead>
+                    <tr>
+                        <th>Nodes</th>
+                        <th>FTU (%)</th>
+                        <th>IR</th>
+                        <th>SNR (dB)</th>
+                        <th>PER</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div id="prPowerTab" class="tab-content">
+        <h3 style="margin-bottom: 1rem;">Performance vs Transmission Power</h3>
+        <div class="grid-2">
+            <div class="chart-container">
+                <canvas id="prPowerChart1"></canvas>
+            </div>
+            <div class="chart-container">
+                <canvas id="prPowerChart2"></canvas>
+            </div>
+        </div>
+        <div class="table-container" style="margin-top: 1rem;">
+            <table id="prPowerTable">
+                <thead>
+                    <tr>
+                        <th>Power (dBm)</th>
+                        <th>FTU (%)</th>
+                        <th>IR</th>
+                        <th>SNR (dB)</th>
+                        <th>PER</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div id="prBandwidthTab" class="tab-content">
+        <h3 style="margin-bottom: 1rem;">Performance vs Channel Bandwidth</h3>
+        <div class="grid-2">
+            <div class="chart-container">
+                <canvas id="prBandwidthChart1"></canvas>
+            </div>
+            <div class="chart-container">
+                <canvas id="prBandwidthChart2"></canvas>
+            </div>
+        </div>
+        <div class="table-container" style="margin-top: 1rem;">
+            <table id="prBandwidthTable">
+                <thead>
+                    <tr>
+                        <th>Bandwidth (MHz)</th>
+                        <th>FTU (%)</th>
+                        <th>IR</th>
+                        <th>SNR (dB)</th>
+                        <th>PER</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div id="prPathTab" class="tab-content">
+        <h3 style="margin-bottom: 1rem;">Performance vs Path Length</h3>
+        <div class="grid-2">
+            <div class="chart-container">
+                <canvas id="prPathChart1"></canvas>
+            </div>
+            <div class="chart-container">
+                <canvas id="prPathChart2"></canvas>
+            </div>
+        </div>
+        <div class="table-container" style="margin-top: 1rem;">
+            <table id="prPathTable">
+                <thead>
+                    <tr>
+                        <th>Path Length</th>
+                        <th>FTU (%)</th>
+                        <th>IR</th>
+                        <th>SNR (dB)</th>
+                        <th>PER</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/proposed_performance.js') }}"></script>
+{% endblock %}

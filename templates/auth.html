@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>{{ PROJECT_TITLE }} | Authentication</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600;900&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+body { height: 100vh; display: flex; justify-content: center; align-items: center; background: #1a001a; overflow: hidden; position: relative; }
+
+/* ===== PARTICLES BACKGROUND ===== */
+body::before {
+  content: '';
+  position: absolute; top:0; left:0; width:100%; height:100%;
+  background: radial-gradient(circle at 20% 20%, #ff66cc33, transparent 40%), radial-gradient(circle at 80% 80%, #ff339933, transparent 40%);
+  animation: moveBG 15s linear infinite;
+  z-index: -2;
+}
+@keyframes moveBG {
+  0% { transform: translate(0,0); }
+  50% { transform: translate(50px, -50px); }
+  100% { transform: translate(0,0); }
+}
+
+/* ===== GLASS CARD ===== */
+.container{
+  width: 420px;
+  backdrop-filter: blur(20px);
+  background: rgba(255,255,255,0.05);
+  border-radius: 25px;
+  border: 1px solid rgba(255,255,255,0.2);
+  box-shadow: 0 20px 40px rgba(255,0,150,0.4);
+  overflow: hidden;
+  color: #fff;
+  position: relative;
+  z-index: 1;
+}
+
+/* ===== HEADER ===== */
+.header{
+  display: flex;
+  text-align: center;
+  background: rgba(255,255,255,0.05);
+  border-bottom: 1px solid rgba(255,255,255,0.2);
+}
+.header div{
+  flex:1; padding:16px; cursor:pointer; font-weight:900; letter-spacing:1px; transition:.3s; font-family: 'Orbitron', sans-serif;
+}
+.header .active{
+  background: linear-gradient(135deg,#ff3399,#ff66cc);
+  color: #fff;
+  text-shadow: 0 0 10px #ff66cc;
+}
+
+/* ===== FORM BOX ===== */
+.form-box{
+  position: relative;
+  height: 450px; /* increased height for username */
+}
+form{
+  position: absolute;
+  width: 100%;
+  padding: 30px;
+  transition: .6s;
+}
+#loginForm{ left:0; }
+#registerForm{ left:100%; }
+.form-box.active #loginForm{ left:-100%; }
+.form-box.active #registerForm{ left:0; }
+
+/* ===== INPUTS ===== */
+input{
+  width:100%; margin:14px 0; padding:14px;
+  border-radius: 12px; border:none; outline:none;
+  font-size:14px; background: rgba(255,255,255,0.15);
+  color: #fff; transition: .3s;
+}
+input::placeholder{ color: rgba(255,255,255,0.7); }
+input:focus{ background: rgba(255,255,255,0.25); box-shadow: 0 0 10px #ff66cc; }
+
+/* ===== BUTTON ===== */
+button{
+  width:100%; padding:14px;
+  border:none; border-radius: 16px;
+  background: linear-gradient(135deg,#ff66cc,#ff3399);
+  color:white; font-weight:900; cursor:pointer;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 15px;
+  transition:.3s;
+}
+button:hover{
+  transform: scale(1.05);
+  box-shadow: 0 0 20px #ff66cc, 0 0 40px #ff3399;
+}
+
+/* ===== FLASH MESSAGES ===== */
+.flash-message {
+  margin: 10px 0; padding: 10px;
+  border-radius: 8px;
+  font-weight: 600;
+  text-align: center;
+}
+.flash-message.success { background: rgba(0,255,100,0.3); color: #00ff64; }
+.flash-message.warning { background: rgba(255,255,0,0.3); color: #ffff00; }
+.flash-message.danger  { background: rgba(255,0,0,0.3); color: #ff3333; }
+
+/* ===== TEXT ===== */
+h2{ text-align:center; margin-bottom:15px; color:#fff; text-shadow: 0 0 5px #ff66cc; }
+p{ text-align:center; font-size:13px; margin-top:14px; }
+span{ color:#ff66cc; cursor:pointer; font-weight:700; transition:.3s; }
+span:hover{ text-shadow: 0 0 10px #ff3399; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 450px){ .container{ width: 90%; } }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div id="loginTab" class="active" onclick="showLogin()">Login</div>
+    <div id="registerTab" onclick="showRegister()">Register</div>
+  </div>
+
+  <!-- FLASH MESSAGES -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="flash-message {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <!-- FORMS -->
+  <div class="form-box" id="formBox">
+
+    <!-- LOGIN FORM -->
+    <form id="loginForm" method="POST" action="{{ url_for('auth') }}">
+      <h2>🔐 Login</h2>
+      <input type="email" name="email" placeholder="Email Address" required>
+      <input type="password" name="password" placeholder="Password" required>
+      <input type="hidden" name="action" value="login">
+      <button type="submit">Login</button>
+      <p>New user? <span onclick="showRegister()">Create account</span></p>
+    </form>
+
+    <!-- REGISTER FORM -->
+    <form id="registerForm" method="POST" action="{{ url_for('auth') }}">
+      <h2>✨ Register</h2>
+      <input type="text" name="username" placeholder="Username" required>
+      <input type="email" name="email" placeholder="Email Address" required>
+      <input type="password" name="password" placeholder="Password" required>
+      <input type="hidden" name="action" value="register">
+      <button type="submit">Register</button>
+      <p>Already have account? <span onclick="showLogin()">Login</span></p>
+    </form>
+
+  </div>
+</div>
+
+<script>
+function showRegister(){
+  document.getElementById("formBox").classList.add("active");
+  document.getElementById("registerTab").classList.add("active");
+  document.getElementById("loginTab").classList.remove("active");
+}
+function showLogin(){
+  document.getElementById("formBox").classList.remove("active");
+  document.getElementById("loginTab").classList.add("active");
+  document.getElementById("registerTab").classList.remove("active");
+}
+</script>
+
+</body>
+</html>
